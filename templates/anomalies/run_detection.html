@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Run detection{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{% url 'anomalies:list' %}">Anomalies</a></li>
+    <li class="breadcrumb-item active" aria-current="page">Run detection</li>
+  </ol>
+</nav>
+<div class="page-head">
+  <div>
+    <h1>Run anomaly detection</h1>
+    <p>The engine checks every project and expenditure record against seven rules. Problems that are already open are not
+       flagged again.</p>
+  </div>
+  {% if perms.anomalies.change_detectionsettings %}
+    <a href="{% url 'anomalies:settings' %}" class="btn btn-outline-secondary"><i class="bi bi-sliders me-1"></i>Configure thresholds</a>
+  {% endif %}
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="panel">
+      <div class="panel-head"><h2>The seven rules</h2></div>
+      <div class="panel-body py-1">
+        <ul class="list-unstyled rule-list mb-0">
+          <li><strong>Budget overrun</strong> <span class="badge text-bg-danger">High</span>
+            <div class="small text-muted">Total expenditure is more than the allocated budget.</div></li>
+          <li><strong>Potential duplicate record</strong> <span class="badge text-bg-danger">High</span> <span class="badge text-bg-warning">Medium</span>
+            <div class="small text-muted">The same bill number is used twice in a project (High), or the same amount, date and
+              vendor appear more than once (Medium).</div></li>
+          <li><strong>Overdue project</strong> <span class="badge text-bg-info">Low</span> <span class="badge text-bg-warning">Medium</span> <span class="badge text-bg-danger">High</span>
+            <div class="small text-muted">Deadline has passed and the project isn't completed. Medium after
+              {{ thresholds.overdue_medium }} days, High after {{ thresholds.overdue_high }} days.</div></li>
+          <li><strong>Invalid expenditure</strong> <span class="badge text-bg-danger">High</span>
+            <div class="small text-muted">Amount is zero or negative, the date is in the future, or the date is before the
+              project started.</div></li>
+          <li><strong>Inconsistent data</strong> <span class="badge text-bg-warning">Medium</span>
+            <div class="small text-muted">Conflicting information, such as "Completed" with less than 100% progress, or
+              "Not Started" with money already spent.</div></li>
+          <li><strong>Suspicious utilization</strong> <span class="badge text-bg-warning">Medium</span> <span class="badge text-bg-danger">High</span>
+            <div class="small text-muted">Budget used is more than {{ thresholds.gap_medium }} percentage points ahead of
+              physical progress (High above {{ thresholds.gap_high }}).</div></li>
+          <li><strong>Statistical outlier</strong> <span class="badge text-bg-warning">Medium</span> <span class="badge text-bg-danger">High</span>
+            <div class="small text-muted">Expenditure amount exceeds {{ thresholds.outlier_median_multiplier }}x the category median
+              with z-score above {{ thresholds.outlier_z_threshold }}.</div></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="panel">
+      <div class="panel-head"><h2>{% if summary %}Results{% else %}Start a run{% endif %}</h2></div>
+      <div class="panel-body">
+        {% if summary %}
+          <table class="table table-sm mb-3">
+            <tbody>
+              {% for rule, count in summary.results %}
+                <tr><td>{{ rule }}</td><td class="num fw-semibold">{{ count }}</td></tr>
+              {% endfor %}
+            </tbody>
+            <tfoot><tr class="fw-bold"><td>New anomalies</td><td class="num">{{ summary.total }}</td></tr></tfoot>
+          </table>
+          <a href="{% url 'anomalies:list' %}?status=PENDING" class="btn btn-primary w-100 mb-2">Review pending anomalies</a>
+        {% else %}
+          <p class="text-muted">Running detection only adds new anomaly records. It does not change any project or
+             expenditure data.</p>
+        {% endif %}
+        <form method="post">
+          {% csrf_token %}
+          <button type="submit" class="btn {% if summary %}btn-outline-primary{% else %}btn-primary{% endif %} w-100">
+            <i class="bi bi-play-circle me-1"></i>{% if summary %}Run detection again{% else %}Run detection{% endif %}
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

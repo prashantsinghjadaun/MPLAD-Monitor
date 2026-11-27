@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% load mplad_extras %}
+{% block title %}Delete expenditure{% endblock %}
+{% block content %}
+<div class="panel mx-auto" style="max-width: 620px;">
+  <div class="panel-body p-4">
+    <h1 class="h4 fw-bold"><i class="bi bi-trash text-danger me-2"></i>Delete this expenditure?</h1>
+    <dl class="fact row mt-3">
+      <div class="col-6"><dt>Project</dt><dd>{{ expenditure.project.name }}</dd></div>
+      <div class="col-6"><dt>Amount</dt><dd>{{ expenditure.amount|inr }}</dd></div>
+      <div class="col-6"><dt>Vendor</dt><dd>{{ expenditure.vendor_name }}</dd></div>
+      <div class="col-6"><dt>Bill number</dt><dd>{{ expenditure.bill_number }}</dd></div>
+    </dl>
+    <p class="text-muted small">Any anomaly linked to this record is kept, but it will no longer point to the expenditure.</p>
+    <form method="post" class="d-flex gap-2 justify-content-end">
+      {% csrf_token %}
+      <a href="{% url 'projects:detail' expenditure.project.pk %}" class="btn btn-outline-secondary">Keep record</a>
+      <button type="submit" class="btn btn-danger">Delete expenditure</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

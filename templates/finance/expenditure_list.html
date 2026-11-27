@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% load mplad_extras %}
+{% block title %}Expenditure{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Expenditure</h1>
+    <p>Every bill and payment recorded against a project, newest first.</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{% url 'finance:export_csv' %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}" class="btn btn-outline-secondary"><i class="bi bi-download me-1"></i>Export CSV</a>
+    {% if perms.finance.add_expenditure %}
+      <a href="{% url 'finance:create' %}" class="btn btn-success"><i class="bi bi-plus-lg me-1"></i>Record expenditure</a>
+    {% endif %}
+  </div>
+</div>
+
+<form method="get" class="filter-bar row g-2 align-items-end">
+  <div class="col-md-4">
+    <label class="form-label" for="{{ filter_form.q.id_for_label }}">Search</label>{{ filter_form.q }}
+  </div>
+  <div class="col-md-4">
+    <label class="form-label" for="{{ filter_form.project.id_for_label }}">Project</label>{{ filter_form.project }}
+  </div>
+  <div class="col-md-2 col-7">
+    <label class="form-label" for="{{ filter_form.category.id_for_label }}">Category</label>{{ filter_form.category }}
+  </div>
+  <div class="col-md-2 col-5 d-flex gap-2">
+    <button type="submit" class="btn btn-primary flex-fill">Apply</button>
+    <a href="{% url 'finance:list' %}" class="btn btn-outline-secondary" title="Clear filters"><i class="bi bi-x-lg"></i></a>
+  </div>
+</form>
+
+<div class="panel">
+  <div class="panel-head">
+    <h2>{{ result_count }} record{{ result_count|pluralize }}</h2>
+    <span class="small text-muted">Total of these records: <strong class="text-body">{{ filtered_total|inr }}</strong></span>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead>
+        <tr><th>Date</th><th>Project</th><th>Vendor and bill</th><th>Category</th><th class="num">Amount</th><th>Recorded by</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for item in page_obj %}
+          <tr>
+            <td class="small text-nowrap">{{ item.expenditure_date|date:"d M Y" }}</td>
+            <td><a href="{% url 'projects:detail' item.project.pk %}" class="text-decoration-none">{{ item.project.name|truncatechars:45 }}</a></td>
+            <td>{{ item.vendor_name }}
+              <div class="small text-muted">
+                {{ item.bill_number }}
+                {% if item.bill_attachment %}
+                  · <a href="{{ item.bill_attachment.url }}" target="_blank" rel="noopener" class="text-decoration-none" title="View supporting bill"><i class="bi bi-paperclip"></i> Bill</a>
+                {% endif %}
+              </div>
+            </td>
+            <td class="small">{{ item.get_category_display }}</td>
+            <td class="num {% if item.amount <= 0 %}text-danger fw-semibold{% endif %}">{{ item.amount|inr }}</td>
+            <td class="small">{{ item.recorded_by.username|default:"Unknown" }}</td>
+            <td class="text-end text-nowrap">
+              {% if perms.finance.change_expenditure %}<a href="{% url 'finance:update' item.pk %}" class="btn btn-sm btn-link" title="Edit"><i class="bi bi-pencil"></i></a>{% endif %}
+              {% if perms.finance.delete_expenditure %}<a href="{% url 'finance:delete' item.pk %}" class="btn btn-sm btn-link text-danger" title="Delete"><i class="bi bi-trash"></i></a>{% endif %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="7"><div class="empty"><i class="bi bi-receipt"></i>No expenditure matches these filters.</div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "partials/_pagination.html" %}
+</div>
+{% endblock %}

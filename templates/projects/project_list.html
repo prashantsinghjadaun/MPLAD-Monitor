@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% load mplad_extras %}
+{% block title %}Projects{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Projects</h1>
+    <p>All development works, their budgets and how far along they are.</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{% url 'projects:export_csv' %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}" class="btn btn-outline-secondary"><i class="bi bi-download me-1"></i>Export CSV</a>
+    {% if perms.projects.add_project %}
+      <a href="{% url 'projects:create' %}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Add project</a>
+    {% endif %}
+  </div>
+</div>
+
+{# GET form: the filters appear in the URL, e.g. ?q=road&state=Punjab #}
+<form method="get" class="filter-bar row g-2 align-items-end">
+  <div class="col-md-5">
+    <label class="form-label" for="{{ filter_form.q.id_for_label }}">Search</label>
+    {{ filter_form.q }}
+  </div>
+  <div class="col-md-3 col-6">
+    <label class="form-label" for="{{ filter_form.state.id_for_label }}">State</label>
+    {{ filter_form.state }}
+  </div>
+  <div class="col-md-2 col-6">
+    <label class="form-label" for="{{ filter_form.status.id_for_label }}">Status</label>
+    {{ filter_form.status }}
+  </div>
+  <div class="col-md-2 d-flex gap-2">
+    <button type="submit" class="btn btn-primary flex-fill">Apply</button>
+    <a href="{% url 'projects:list' %}" class="btn btn-outline-secondary" title="Clear filters"><i class="bi bi-x-lg"></i></a>
+  </div>
+</form>
+
+<div class="panel">
+  <div class="panel-head">
+    <h2>{{ result_count }} project{{ result_count|pluralize }}</h2>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead>
+        <tr>
+          <th>Project</th>
+          <th>District, State</th>
+          <th class="num">Budget</th>
+          <th>Budget used</th>
+          <th>Progress</th>
+          <th>Status</th>
+          <th>Deadline</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for project in page_obj %}
+          {% widthratio project.total_spent|default:0 project.allocated_budget 100 as used %}
+          <tr>
+            <td>
+              <a href="{% url 'projects:detail' project.pk %}" class="fw-semibold text-decoration-none">{{ project.name }}</a>
+              <div class="small text-muted">{{ project.implementing_agency }}</div>
+            </td>
+            <td class="small">{{ project.district }}, {{ project.state }}</td>
+            <td class="num">{{ project.allocated_budget|inr }}</td>
+            <td class="util-cell">
+              <div class="d-flex justify-content-between small"><span>{{ used }}%</span><span class="text-muted">{{ project.total_spent|default:0|inr }}</span></div>
+              <div class="progress progress-thin" role="progressbar" aria-label="Budget used" aria-valuenow="{{ used }}" aria-valuemin="0" aria-valuemax="100">
+                <div class="progress-bar {% if used|add:0 > 100 %}bg-danger{% else %}bg-success{% endif %}" style="width: {{ used|clamp_percent }}%"></div>
+              </div>
+            </td>
+            <td class="util-cell">
+              <div class="small">{{ project.progress_percentage }}%</div>
+              <div class="progress progress-thin" role="progressbar" aria-label="Progress" aria-valuenow="{{ project.progress_percentage }}" aria-valuemin="0" aria-valuemax="100">
+                <div class="progress-bar" style="width: {{ project.progress_percentage }}%"></div>
+              </div>
+            </td>
+            <td>
+              <span class="badge text-bg-{{ project.status_badge_class }}">{{ project.get_status_display }}</span>
+              {% if project.is_overdue %}<span class="badge text-bg-danger">Overdue</span>{% endif %}
+            </td>
+            <td class="small text-nowrap">{{ project.expected_completion_date|date:"d M Y" }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="7">
+            <div class="empty"><i class="bi bi-search"></i>No projects match these filters. Clear the filters or try a different search.</div>
+          </td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "partials/_pagination.html" %}
+</div>
+{% endblock %}

@@ -1,0 +1,183 @@
+/* ==========================================================================
+   MPLAD Monitor - custom styles on top of Bootstrap 5
+   Palette:  ink navy #1C2B4A | funds green #0E7C66 | amber #B7791F
+             alert red #B42318 | page #F3F5F8 | line #DDE2EA
+   ========================================================================== */
+
+/* ----- Local font (works offline) ----- */
+@font-face { font-family: "Public Sans"; font-weight: 400; font-display: swap;
+  src: url("../fonts/public-sans-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Public Sans"; font-weight: 500; font-display: swap;
+  src: url("../fonts/public-sans-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Public Sans"; font-weight: 600; font-display: swap;
+  src: url("../fonts/public-sans-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Public Sans"; font-weight: 700; font-display: swap;
+  src: url("../fonts/public-sans-latin-700-normal.woff2") format("woff2"); }
+
+:root {
+  --ink: #1C2B4A;
+  --ink-soft: #3B4A68;
+  --funds: #0E7C66;
+  --funds-soft: #E3F2EE;
+  --amber: #B7791F;
+  --alert: #B42318;
+  --page: #F3F5F8;
+  --line: #DDE2EA;
+  --muted: #5F6B7E;
+
+  --bs-body-font-family: "Public Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --bs-body-bg: var(--page);
+  --bs-body-color: #1F2733;
+  --bs-primary: #23458A;
+  --bs-primary-rgb: 35, 69, 138;
+  --bs-success: var(--funds);
+  --bs-success-rgb: 14, 124, 102;
+  --bs-border-color: var(--line);
+  --bs-link-color: #23458A;
+  --bs-link-color-rgb: 35, 69, 138;
+}
+
+body { font-size: 0.95rem; min-height: 100vh; display: flex; flex-direction: column; }
+main { flex: 1; }
+.num, .table td.num, .table th.num { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+
+/* ----- Buttons ----- */
+.btn-primary { --bs-btn-bg: #23458A; --bs-btn-border-color: #23458A;
+  --bs-btn-hover-bg: #1C2B4A; --bs-btn-hover-border-color: #1C2B4A;
+  --bs-btn-active-bg: #1C2B4A; --bs-btn-active-border-color: #1C2B4A; }
+.btn-success { --bs-btn-bg: var(--funds); --bs-btn-border-color: var(--funds);
+  --bs-btn-hover-bg: #0A5E4E; --bs-btn-hover-border-color: #0A5E4E; }
+.btn-outline-primary { --bs-btn-color: #23458A; --bs-btn-border-color: #23458A;
+  --bs-btn-hover-bg: #23458A; --bs-btn-hover-border-color: #23458A; }
+:focus-visible { outline: 3px solid #F2B84B; outline-offset: 2px; }
+
+/* ----- Navbar ----- */
+.app-nav { background: var(--ink); }
+.app-nav .navbar-brand { display: flex; align-items: center; gap: .6rem; font-weight: 700; letter-spacing: -.01em; }
+.brand-mark { width: 34px; height: 34px; border-radius: 8px; background: var(--funds);
+  display: grid; place-items: center; font-size: 1.05rem; color: #fff; }
+.brand-sub { display: block; font-size: .72rem; font-weight: 400; color: #B9C3D6; line-height: 1; }
+.app-nav .nav-link { color: #D5DCE8; border-radius: 6px; padding: .45rem .75rem !important; }
+.app-nav .nav-link:hover { color: #fff; background: rgba(255,255,255,.08); }
+.app-nav .nav-link.active { color: #fff; background: rgba(255,255,255,.14); font-weight: 600; }
+.nav-count { font-size: .7rem; vertical-align: 1px; }
+
+/* ----- Page heading ----- */
+.page-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end;
+  gap: 1rem; margin-bottom: 1.5rem; }
+.page-head h1 { font-size: 1.6rem; font-weight: 700; color: var(--ink); margin: 0; letter-spacing: -.015em; }
+.page-head p { color: var(--muted); margin: .25rem 0 0; max-width: 70ch; }
+.breadcrumb { font-size: .85rem; margin-bottom: .4rem; }
+
+/* ----- Panels (cards) ----- */
+.panel { background: #fff; border: 1px solid var(--line); border-radius: 10px; }
+.panel-head { padding: .9rem 1.1rem; border-bottom: 1px solid var(--line);
+  display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
+.panel-head h2 { font-size: 1rem; font-weight: 600; margin: 0; color: var(--ink); }
+.panel-body { padding: 1.1rem; }
+.panel .table { margin-bottom: 0; }
+.panel .table > :not(caption) > * > * { padding: .65rem 1.1rem; }
+.table thead th { font-size: .8rem; font-weight: 600; color: var(--muted); background: #F8FAFC;
+  border-bottom-color: var(--line); white-space: nowrap; }
+.table-hover tbody tr:hover > * { background: #F6F8FB; }
+
+/* ----- Dashboard: fund ledger (the signature element) ----- */
+.ledger { background: var(--ink); color: #fff; border-radius: 12px; padding: 1.6rem 1.75rem; }
+.ledger-title { font-size: .95rem; color: #B9C3D6; margin-bottom: .3rem; }
+.ledger-total { font-size: clamp(2rem, 4.5vw, 3rem); font-weight: 700; letter-spacing: -.02em;
+  line-height: 1.05; font-variant-numeric: tabular-nums; }
+.ledger-bar { display: flex; height: 18px; border-radius: 9px; overflow: hidden;
+  background: rgba(255,255,255,.14); margin: 1.4rem 0 1rem; }
+.ledger-bar .spent { background: #3FBF9F; }
+.ledger-bar .over { background: #F08A7E; }
+.ledger-legend { display: flex; flex-wrap: wrap; gap: 1.75rem; }
+.ledger-legend .amount { font-size: 1.25rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.ledger-legend .label { font-size: .85rem; color: #B9C3D6; display: flex; align-items: center; gap: .4rem; }
+.swatch { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+
+.stat { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 1rem 1.1rem;
+  height: 100%; display: block; color: inherit; text-decoration: none; }
+a.stat:hover { border-color: #9AA9C4; }
+.stat .value { font-size: 1.75rem; font-weight: 700; color: var(--ink); line-height: 1.1;
+  font-variant-numeric: tabular-nums; }
+.stat .label { color: var(--muted); font-size: .88rem; }
+.stat.is-alert { border-left: 4px solid var(--alert); }
+.stat.is-warn { border-left: 4px solid var(--amber); }
+
+.severity-row { display: flex; justify-content: space-between; align-items: center;
+  padding: .55rem 0; border-bottom: 1px dashed var(--line); }
+.severity-row:last-child { border-bottom: 0; }
+
+/* ----- Badges ----- */
+.badge { font-weight: 600; letter-spacing: .01em; }
+.text-bg-warning { color: #3D2A00 !important; }
+
+/* ----- Progress bars ----- */
+.progress-thin { height: 6px; background: #E6EAF0; }
+.util-cell { min-width: 140px; }
+
+/* ----- Project detail ----- */
+.fact dt { font-size: .8rem; font-weight: 500; color: var(--muted); }
+.fact dd { margin-bottom: .9rem; font-weight: 500; }
+.money-figure { font-size: 1.4rem; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ink); }
+.timeline { list-style: none; padding: 0; margin: 0; }
+.timeline li { position: relative; padding: 0 0 1.1rem 1.6rem; border-left: 2px solid var(--line); margin-left: .4rem; }
+.timeline li:last-child { border-left-color: transparent; }
+.timeline li::before { content: ""; position: absolute; left: -7px; top: 2px; width: 12px; height: 12px;
+  border-radius: 50%; background: var(--funds); border: 2px solid #fff; box-shadow: 0 0 0 1px var(--funds); }
+
+/* ----- Anomalies ----- */
+.anomaly-card { border-left: 4px solid var(--line); }
+.anomaly-card.sev-HIGH { border-left-color: var(--alert); }
+.anomaly-card.sev-MEDIUM { border-left-color: var(--amber); }
+.anomaly-card.sev-LOW { border-left-color: #3B82C4; }
+.rule-list li { padding: .7rem 0; border-bottom: 1px solid var(--line); }
+.rule-list li:last-child { border-bottom: 0; }
+.verify-note { background: #FFF8E6; border: 1px solid #F1D79A; color: #5C4300; border-radius: 8px;
+  padding: .7rem .9rem; font-size: .9rem; }
+
+/* ----- Forms ----- */
+.form-label { font-weight: 500; font-size: .9rem; }
+.form-text { font-size: .8rem; }
+.filter-bar { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 1rem; margin-bottom: 1rem; }
+
+/* ----- Login page ----- */
+.login-page main { display: flex; align-items: center; justify-content: center; padding: 2rem 1rem; }
+.login-shell { width: 100%; max-width: 920px; display: grid; grid-template-columns: 1.1fr 1fr;
+  background: #fff; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.login-intro { background: var(--ink); color: #E3E8F1; padding: 2.5rem; display: flex; flex-direction: column; }
+.login-intro h1 { color: #fff; font-size: 1.75rem; font-weight: 700; letter-spacing: -.02em; margin: 1.25rem 0 .75rem; }
+.login-intro ul { padding-left: 1.1rem; margin: 1rem 0 0; }
+.login-intro li { margin-bottom: .4rem; }
+.login-intro .small-print { margin-top: auto; padding-top: 2rem; font-size: .8rem; color: #9FAAC0; }
+.login-form { padding: 2.5rem; }
+@media (max-width: 767.98px) {
+  .login-shell { grid-template-columns: 1fr; }
+  .login-intro { padding: 1.75rem; }
+  .login-intro ul, .login-intro .small-print { display: none; }
+  .login-form { padding: 1.75rem; }
+}
+
+/* ----- Footer ----- */
+.app-footer { border-top: 1px solid var(--line); background: #fff; color: var(--muted); font-size: .8rem; padding: 1rem 0; }
+
+/* ----- Empty states ----- */
+.empty { text-align: center; padding: 2.5rem 1rem; color: var(--muted); }
+.empty i { font-size: 2rem; display: block; margin-bottom: .5rem; color: #9AA9C4; }
+
+/* ----- Print (reports page) ----- */
+@media print {
+  .app-nav, .app-footer, .no-print, .alert { display: none !important; }
+  body { background: #fff; font-size: 11pt; }
+  .panel { border-color: #999; break-inside: avoid; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
+
+/* ----- Fixes after visual review ----- */
+.panel { overflow: hidden; }                       /* keep rounded corners on lists and tables */
+.progress { --bs-progress-bar-bg: #23458A; }       /* progress bars use our navy, not default blue */
+.form-control, .form-select { background-color: #fff; }
+.ledger-legend { row-gap: .9rem; }

@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Anomalies{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Potential anomalies</h1>
+    <p>Records flagged by the rule engine. Each one requires verification by a person before any conclusion is drawn.</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{% url 'anomalies:export_csv' %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}" class="btn btn-outline-secondary"><i class="bi bi-download me-1"></i>Export CSV</a>
+    {% if perms.anomalies.run_detection %}
+      <a href="{% url 'anomalies:run' %}" class="btn btn-primary"><i class="bi bi-play-circle me-1"></i>Run detection</a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-4"><a class="stat is-alert" href="?status=PENDING"><div class="value">{{ pending_total }}</div><div class="label">Pending review</div></a></div>
+  <div class="col-4"><a class="stat is-warn" href="?status=REVIEWED"><div class="value">{{ reviewed_total }}</div><div class="label">Reviewed</div></a></div>
+  <div class="col-4"><a class="stat" href="?status=RESOLVED"><div class="value">{{ resolved_total }}</div><div class="label">Resolved</div></a></div>
+</div>
+
+<form method="get" class="filter-bar row g-2 align-items-end">
+  <div class="col-md-3 col-6"><label class="form-label" for="{{ filter_form.severity.id_for_label }}">Severity</label>{{ filter_form.severity }}</div>
+  <div class="col-md-3 col-6"><label class="form-label" for="{{ filter_form.status.id_for_label }}">Status</label>{{ filter_form.status }}</div>
+  <div class="col-md-4"><label class="form-label" for="{{ filter_form.anomaly_type.id_for_label }}">Type</label>{{ filter_form.anomaly_type }}</div>
+  <div class="col-md-2 d-flex gap-2">
+    <button type="submit" class="btn btn-primary flex-fill">Apply</button>
+    <a href="{% url 'anomalies:list' %}" class="btn btn-outline-secondary" title="Clear filters"><i class="bi bi-x-lg"></i></a>
+  </div>
+</form>
+
+<div class="panel">
+  <div class="panel-head"><h2>{{ result_count }} anomal{{ result_count|pluralize:"y,ies" }}</h2></div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead><tr><th>Type</th><th>Project</th><th>Severity</th><th>Status</th><th>Detected</th><th></th></tr></thead>
+      <tbody>
+        {% for anomaly in page_obj %}
+          <tr>
+            <td>
+              <span class="fw-semibold">{{ anomaly.get_anomaly_type_display }}</span>
+              <div class="small text-muted">{{ anomaly.description|truncatechars:110 }}</div>
+            </td>
+            <td class="small"><a href="{% url 'projects:detail' anomaly.project.pk %}" class="text-decoration-none">{{ anomaly.project.name|truncatechars:40 }}</a></td>
+            <td><span class="badge text-bg-{{ anomaly.severity_badge_class }}">{{ anomaly.get_severity_display }}</span></td>
+            <td><span class="badge text-bg-{{ anomaly.status_badge_class }}">{{ anomaly.get_status_display }}</span></td>
+            <td class="small text-nowrap">{{ anomaly.detected_at|date:"d M Y" }}</td>
+            <td class="text-end"><a href="{% url 'anomalies:detail' anomaly.pk %}" class="btn btn-sm btn-outline-primary">Open</a></td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6"><div class="empty"><i class="bi bi-flag"></i>No anomalies match these filters.
+            {% if perms.anomalies.run_detection %}Run detection to check the latest data.{% endif %}</div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "partials/_pagination.html" %}
+</div>
+{% endblock %}

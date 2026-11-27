@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% load mplad_extras %}
+{% block title %}Reports{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Reports</h1>
+    <p>Summary for {{ generated_on|date:"d M Y, h:i A" }}. Use Print to save it as a PDF.</p>
+  </div>
+  <div class="d-flex gap-2 no-print">
+    <a href="{% url 'dashboard:reports_export_csv' %}" class="btn btn-outline-secondary"><i class="bi bi-download me-1"></i>Export CSV</a>
+    <button type="button" class="btn btn-outline-primary" onclick="window.print()"><i class="bi bi-printer me-1"></i>Print report</button>
+  </div>
+</div>
+
+<div class="panel mb-4">
+  <div class="panel-head"><h2>State-wise summary</h2></div>
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead><tr><th>State</th><th class="num">Projects</th><th class="num">Completed</th><th class="num">Overdue</th>
+        <th class="num">Allocated</th><th class="num">Spent</th><th>Budget used</th></tr></thead>
+      <tbody>
+        {% for row in state_summary %}
+          <tr>
+            <td class="fw-semibold"><a href="{% url 'projects:list' %}?state={{ row.state|urlencode }}" class="text-decoration-none">{{ row.state }}</a></td>
+            <td class="num">{{ row.project_count }}</td>
+            <td class="num">{{ row.completed }}</td>
+            <td class="num {% if row.overdue %}text-danger fw-semibold{% endif %}">{{ row.overdue }}</td>
+            <td class="num">{{ row.budget|inr }}</td>
+            <td class="num">{{ row.spent|inr }}</td>
+            <td class="util-cell">
+              <div class="small">{{ row.utilization }}%</div>
+              <div class="progress progress-thin"><div class="progress-bar bg-success" style="width: {{ row.utilization|clamp_percent }}%"></div></div>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="7"><div class="empty">No projects yet.</div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-lg-7">
+    <div class="panel h-100">
+      <div class="panel-head"><h2>Spending compared with physical progress</h2></div>
+      <div class="panel-body pb-0 small text-muted">Projects that are not completed, sorted by how far spending runs ahead of
+        work. A large positive gap is a signal to verify, not proof of a problem.</div>
+      <div class="table-responsive">
+        <table class="table align-middle">
+          <thead><tr><th>Project</th><th class="num">Budget used</th><th class="num">Progress</th><th class="num">Gap</th></tr></thead>
+          <tbody>
+            {% for row in gap_rows %}
+              <tr>
+                <td><a href="{% url 'projects:detail' row.project.pk %}" class="text-decoration-none">{{ row.project.name|truncatechars:48 }}</a></td>
+                <td class="num">{{ row.utilization }}%</td>
+                <td class="num">{{ row.project.progress_percentage }}%</td>
+                <td class="num fw-semibold {% if row.gap > 50 %}text-danger{% elif row.gap > 30 %}text-warning-emphasis{% endif %}">{{ row.gap }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="panel h-100">
+      <div class="panel-head"><h2>Spending by category</h2></div>
+      <table class="table align-middle">
+        <thead><tr><th>Category</th><th class="num">Bills</th><th class="num">Amount</th><th class="num">Share</th></tr></thead>
+        <tbody>
+          {% for row in category_summary %}
+            <tr><td>{{ row.name }}</td><td class="num">{{ row.entries }}</td><td class="num">{{ row.total|inr }}</td><td class="num">{{ row.share }}%</td></tr>
+          {% endfor %}
+        </tbody>
+        <tfoot><tr class="fw-semibold"><td colspan="2">Total</td><td class="num">{{ grand_total|inr }}</td><td class="num">100%</td></tr></tfoot>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-head"><h2>Anomalies by type</h2></div>
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead><tr><th>Type</th><th class="num">Pending</th><th class="num">Reviewed</th><th class="num">Resolved</th><th class="num">Total</th></tr></thead>
+      <tbody>
+        {% for row in anomaly_summary %}
+          <tr><td>{{ row.label }}</td>
+            <td class="num {% if row.pending %}text-danger fw-semibold{% endif %}">{{ row.pending }}</td>
+            <td class="num">{{ row.reviewed }}</td><td class="num">{{ row.resolved }}</td><td class="num fw-semibold">{{ row.total }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

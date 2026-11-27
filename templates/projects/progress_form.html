@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Update progress{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{% url 'projects:list' %}">Projects</a></li>
+    <li class="breadcrumb-item"><a href="{% url 'projects:detail' project.pk %}">{{ project.name|truncatechars:40 }}</a></li>
+    <li class="breadcrumb-item active" aria-current="page">Update progress</li>
+  </ol>
+</nav>
+<div class="page-head">
+  <div>
+    <h1>Update progress</h1>
+    <p>Current progress is <strong>{{ project.progress_percentage }}%</strong>. Progress can only go up, and the
+       update date cannot be in the future.</p>
+  </div>
+</div>
+<form method="post" novalidate class="panel" style="max-width: 680px;">
+  {% csrf_token %}
+  <div class="panel-body">
+    {% for field in form %}{% include "partials/_form_field.html" %}{% endfor %}
+  </div>
+  <div class="panel-head border-top border-bottom-0 justify-content-end">
+    <a href="{% url 'projects:detail' project.pk %}" class="btn btn-outline-secondary">Cancel</a>
+    <button type="submit" class="btn btn-primary">Save progress</button>
+  </div>
+</form>
+{% endblock %}

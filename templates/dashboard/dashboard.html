@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+{% load static mplad_extras %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Dashboard</h1>
+    <p>Where the money stands, which works are behind, and what needs review today.</p>
+  </div>
+  <div class="d-flex gap-2">
+    {% if perms.anomalies.run_detection %}
+      <a href="{% url 'anomalies:run' %}" class="btn btn-outline-primary"><i class="bi bi-play-circle me-1"></i>Run detection</a>
+    {% endif %}
+    {% if perms.projects.add_project %}
+      <a href="{% url 'projects:create' %}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Add project</a>
+    {% endif %}
+  </div>
+</div>
+
+{# ----- Fund ledger: the one big picture of all money ----- #}
+<section class="ledger mb-4" aria-label="Fund summary">
+  <div class="ledger-title">Total allocated across {{ total_projects }} project{{ total_projects|pluralize }}</div>
+  <div class="ledger-total">{{ total_allocated|inr }}</div>
+  <div class="ledger-bar" role="img" aria-label="{{ spent_percent }} percent of the allocated budget has been spent">
+    <div class="spent" style="width: {{ spent_percent|clamp_percent }}%"></div>
+  </div>
+  <div class="ledger-legend">
+    <div>
+      <div class="amount">{{ total_spent|inr }}</div>
+      <div class="label"><span class="swatch" style="background:#3FBF9F"></span>Spent ({{ spent_percent }}%)</div>
+    </div>
+    <div>
+      <div class="amount">{{ remaining|inr }}</div>
+      <div class="label"><span class="swatch" style="background:rgba(255,255,255,.3)"></span>Remaining</div>
+    </div>
+    {% if last_detection %}
+    <div class="ms-auto text-lg-end">
+      <div class="amount">{{ last_detection.new_count }} new</div>
+      <div class="label">Your last detection run: {{ last_detection.time }}</div>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+{# ----- Counts ----- #}
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3"><a class="stat" href="{% url 'projects:list' %}"><div class="value">{{ total_projects }}</div><div class="label">Total projects</div></a></div>
+  <div class="col-6 col-lg-3"><a class="stat" href="{% url 'projects:list' %}?status=ONGOING"><div class="value">{{ ongoing_projects }}</div><div class="label">Ongoing</div></a></div>
+  <div class="col-6 col-lg-3"><a class="stat" href="{% url 'projects:list' %}?status=COMPLETED"><div class="value">{{ completed_projects }}</div><div class="label">Completed</div></a></div>
+  <div class="col-6 col-lg-3"><a class="stat is-warn" href="{% url 'projects:list' %}?status=OVERDUE"><div class="value">{{ delayed_projects }}</div><div class="label">Delayed (past deadline)</div></a></div>
+</div>
+
+<div class="row g-4 mb-4">
+  {# ----- Anomalies needing review ----- #}
+  <div class="col-lg-4">
+    <div class="panel h-100">
+      <div class="panel-head"><h2>Needs review</h2><a href="{% url 'anomalies:list' %}?status=PENDING" class="small">Open list</a></div>
+      <div class="panel-body">
+        <div class="d-flex align-items-baseline gap-2 mb-2">
+          <span class="display-6 fw-bold {% if pending_count %}text-danger{% endif %}">{{ pending_count }}</span>
+          <span class="text-muted">pending anomal{{ pending_count|pluralize:"y,ies" }}</span>
+        </div>
+        <div class="severity-row"><span><span class="swatch bg-danger me-2"></span>High</span>
+          <a href="{% url 'anomalies:list' %}?status=PENDING&severity=HIGH" class="fw-semibold">{{ high_count }}</a></div>
+        <div class="severity-row"><span><span class="swatch bg-warning me-2"></span>Medium</span>
+          <a href="{% url 'anomalies:list' %}?status=PENDING&severity=MEDIUM" class="fw-semibold">{{ medium_count }}</a></div>
+        <div class="severity-row"><span><span class="swatch bg-info me-2"></span>Low</span>
+          <a href="{% url 'anomalies:list' %}?status=PENDING&severity=LOW" class="fw-semibold">{{ low_count }}</a></div>
+      </div>
+    </div>
+  </div>
+
+  {# ----- Charts (drawn by static/js/dashboard_charts.js) ----- #}
+  <div class="col-lg-3 col-md-5">
+    <div class="panel h-100">
+      <div class="panel-head"><h2>Project status</h2></div>
+      <div class="panel-body"><div style="height: 230px;"><canvas id="statusChart" aria-label="Projects by status"></canvas></div></div>
+    </div>
+  </div>
+  <div class="col-lg-5 col-md-7">
+    <div class="panel h-100">
+      <div class="panel-head"><h2>Budget vs spent, largest projects (₹ lakh)</h2></div>
+      <div class="panel-body"><div style="height: 230px;"><canvas id="budgetChart" aria-label="Budget compared with spending"></canvas></div></div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="panel mb-4">
+      <div class="panel-head"><h2>Latest pending anomalies</h2><a href="{% url 'anomalies:list' %}" class="small">All anomalies</a></div>
+      <ul class="list-group list-group-flush">
+        {% for anomaly in recent_anomalies %}
+          <li class="list-group-item px-3 py-2 d-flex justify-content-between gap-3">
+            <div>
+              <a href="{% url 'anomalies:detail' anomaly.pk %}" class="fw-semibold text-decoration-none">{{ anomaly.get_anomaly_type_display }}</a>
+              <div class="small text-muted">{{ anomaly.project.name|truncatechars:60 }}</div>
+            </div>
+            <span><span class="badge text-bg-{{ anomaly.severity_badge_class }}">{{ anomaly.get_severity_display }}</span></span>
+          </li>
+        {% empty %}
+          <li class="list-group-item"><div class="empty"><i class="bi bi-check2-circle"></i>Nothing waiting for review.</div></li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="panel mb-4">
+      <div class="panel-head"><h2>Recently added projects</h2></div>
+      <ul class="list-group list-group-flush">
+        {% for project in recent_projects %}
+          <li class="list-group-item px-3 py-2 d-flex justify-content-between gap-2">
+            <a href="{% url 'projects:detail' project.pk %}" class="text-decoration-none">{{ project.name|truncatechars:45 }}</a>
+            <span class="badge text-bg-{{ project.status_badge_class }} align-self-center">{{ project.get_status_display }}</span>
+          </li>
+        {% empty %}
+          <li class="list-group-item"><div class="empty">No projects yet. Add the first one.</div></li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% if recently_viewed %}
+    <div class="panel mb-4">
+      <div class="panel-head"><h2>You viewed recently</h2><span class="small text-muted">Saved in your session</span></div>
+      <ul class="list-group list-group-flush">
+        {% for project in recently_viewed %}
+          <li class="list-group-item px-3 py-2"><a href="{% url 'projects:detail' project.pk %}" class="text-decoration-none">{{ project.name|truncatechars:55 }}</a></li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+{# json_script safely passes Python data to JavaScript #}
+{{ status_chart|json_script:"status-chart-data" }}
+{{ budget_chart|json_script:"budget-chart-data" }}
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'vendor/chartjs/chart.umd.js' %}"></script>
+<script src="{% static 'js/dashboard_charts.js' %}"></script>
+{% endblock %}

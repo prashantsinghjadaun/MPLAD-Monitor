@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+{% load mplad_extras %}
+{% block title %}{{ project.name }}{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{% url 'projects:list' %}">Projects</a></li>
+    <li class="breadcrumb-item active" aria-current="page">{{ project.name|truncatechars:50 }}</li>
+  </ol>
+</nav>
+
+<div class="page-head">
+  <div>
+    <h1>{{ project.name }}</h1>
+    <p>
+      <span class="badge text-bg-{{ project.status_badge_class }}">{{ project.get_status_display }}</span>
+      {% if project.is_overdue %}<span class="badge text-bg-danger">Overdue by {{ project.days_overdue }} days</span>{% endif %}
+      <span class="ms-1">{{ project.location }}, {{ project.district }}, {{ project.state }}</span>
+    </p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    {% if perms.projects.add_progressupdate %}
+      <a href="{% url 'projects:progress' project.pk %}" class="btn btn-outline-primary"><i class="bi bi-graph-up-arrow me-1"></i>Update progress</a>
+    {% endif %}
+    {% if perms.finance.add_expenditure %}
+      <a href="{% url 'finance:create' %}?project={{ project.pk }}" class="btn btn-success"><i class="bi bi-plus-lg me-1"></i>Record expenditure</a>
+    {% endif %}
+    {% if perms.projects.change_project %}
+      <a href="{% url 'projects:update' project.pk %}" class="btn btn-outline-secondary"><i class="bi bi-pencil me-1"></i>Edit</a>
+    {% endif %}
+    {% if perms.projects.delete_project %}
+      <a href="{% url 'projects:delete' project.pk %}" class="btn btn-outline-danger"><i class="bi bi-trash me-1"></i>Delete</a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  {# ----- Budget summary ----- #}
+  <div class="col-lg-7">
+    <div class="panel h-100">
+      <div class="panel-head"><h2>Budget</h2></div>
+      <div class="panel-body">
+        <div class="row g-3 mb-3">
+          <div class="col-sm-4"><div class="text-muted small">Allocated</div><div class="money-figure">{{ project.allocated_budget|inr }}</div></div>
+          <div class="col-sm-4"><div class="text-muted small">Spent</div><div class="money-figure">{{ total_spent|inr }}</div></div>
+          <div class="col-sm-4"><div class="text-muted small">Remaining</div>
+            <div class="money-figure {% if remaining < 0 %}text-danger{% endif %}">{{ remaining|inr }}</div></div>
+        </div>
+        <div class="d-flex justify-content-between small mb-1"><span>Budget used</span><span class="fw-semibold">{{ utilization }}%</span></div>
+        <div class="progress mb-3" style="height: 10px;" role="progressbar" aria-label="Budget used" aria-valuenow="{{ utilization }}" aria-valuemin="0" aria-valuemax="100">
+          <div class="progress-bar {% if utilization > 100 %}bg-danger{% else %}bg-success{% endif %}" style="width: {{ utilization|clamp_percent }}%"></div>
+        </div>
+        <div class="d-flex justify-content-between small mb-1"><span>Physical progress</span><span class="fw-semibold">{{ project.progress_percentage }}%</span></div>
+        <div class="progress" style="height: 10px;" role="progressbar" aria-label="Physical progress" aria-valuenow="{{ project.progress_percentage }}" aria-valuemin="0" aria-valuemax="100">
+          <div class="progress-bar" style="width: {{ project.progress_percentage }}%"></div>
+        </div>
+        {% if utilization > 100 %}
+          <div class="verify-note mt-3"><i class="bi bi-exclamation-triangle me-1"></i>Spending is above the allocated budget. Requires verification.</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  {# ----- Project facts ----- #}
+  <div class="col-lg-5">
+    <div class="panel h-100">
+      <div class="panel-head"><h2>Details</h2></div>
+      <div class="panel-body">
+        <p>{{ project.description }}</p>
+        <dl class="fact row mb-0">
+          <div class="col-6"><dt>Implementing agency</dt><dd>{{ project.implementing_agency }}</dd></div>
+          <div class="col-6"><dt>Start date</dt><dd>{{ project.start_date|date:"d M Y" }}</dd></div>
+          <div class="col-6"><dt>Expected completion</dt><dd>{{ project.expected_completion_date|date:"d M Y" }}</dd></div>
+          <div class="col-6"><dt>Actual completion</dt><dd>{{ project.actual_completion_date|date:"d M Y"|default:"Not completed" }}</dd></div>
+          <div class="col-6"><dt>Added by</dt><dd>{% if project.created_by %}{{ project.created_by.get_full_name|default:project.created_by.username }}{% else %}Unknown{% endif %}</dd></div>
+          <div class="col-6"><dt>Last updated</dt><dd>{{ project.updated_at|date:"d M Y" }}</dd></div>
+        </dl>
+      </div>
+    </div>
+  </div>
+</div>
+
+{# ----- Anomalies for this project ----- #}
+{% if anomalies %}
+<div class="panel mb-4">
+  <div class="panel-head"><h2>Potential anomalies ({{ anomalies|length }})</h2>
+    <a href="{% url 'anomalies:list' %}" class="small">All anomalies</a></div>
+  <ul class="list-group list-group-flush">
+    {% for anomaly in anomalies %}
+      <li class="list-group-item d-flex justify-content-between align-items-start gap-3 px-3">
+        <div>
+          <a href="{% url 'anomalies:detail' anomaly.pk %}" class="fw-semibold text-decoration-none">{{ anomaly.get_anomaly_type_display }}</a>
+          <div class="small text-muted">{{ anomaly.description|truncatechars:150 }}</div>
+        </div>
+        <div class="text-nowrap">
+          <span class="badge text-bg-{{ anomaly.severity_badge_class }}">{{ anomaly.get_severity_display }}</span>
+          <span class="badge text-bg-{{ anomaly.status_badge_class }}">{{ anomaly.get_status_display }}</span>
+        </div>
+      </li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+<div class="row g-4">
+  {# ----- Expenditure history ----- #}
+  <div class="col-lg-8">
+    <div class="panel">
+      <div class="panel-head"><h2>Expenditure ({{ expenditures|length }})</h2></div>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+          <thead><tr><th>Date</th><th>Vendor and bill</th><th>Category</th><th class="num">Amount</th><th></th></tr></thead>
+          <tbody>
+            {% for item in expenditures %}
+              <tr>
+                <td class="small text-nowrap">{{ item.expenditure_date|date:"d M Y" }}</td>
+                <td>{{ item.vendor_name }}<div class="small text-muted">{{ item.bill_number }}</div></td>
+                <td class="small">{{ item.get_category_display }}</td>
+                <td class="num {% if item.amount <= 0 %}text-danger fw-semibold{% endif %}">{{ item.amount|inr }}</td>
+                <td class="text-end text-nowrap">
+                  {% if perms.finance.change_expenditure %}<a href="{% url 'finance:update' item.pk %}" class="btn btn-sm btn-link" title="Edit"><i class="bi bi-pencil"></i></a>{% endif %}
+                  {% if perms.finance.delete_expenditure %}<a href="{% url 'finance:delete' item.pk %}" class="btn btn-sm btn-link text-danger" title="Delete"><i class="bi bi-trash"></i></a>{% endif %}
+                </td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="5"><div class="empty"><i class="bi bi-receipt"></i>No expenditure recorded yet.</div></td></tr>
+            {% endfor %}
+          </tbody>
+          {% if expenditures %}
+          <tfoot><tr class="fw-semibold"><td colspan="3">Total</td><td class="num">{{ total_spent|inr }}</td><td></td></tr></tfoot>
+          {% endif %}
+        </table>
+      </div>
+    </div>
+  </div>
+
+  {# ----- Progress history ----- #}
+  <div class="col-lg-4">
+    <div class="panel">
+      <div class="panel-head"><h2>Progress history</h2></div>
+      <div class="panel-body">
+        {% if progress_updates %}
+          <ul class="timeline">
+            {% for update in progress_updates %}
+              <li>
+                <div class="fw-semibold">{{ update.progress_percentage }}% <span class="text-muted fw-normal small">on {{ update.update_date|date:"d M Y" }}</span></div>
+                <div class="small">{{ update.remarks }}</div>
+                <div class="small text-muted">by {% if update.updated_by %}{{ update.updated_by.get_full_name|default:update.updated_by.username }}{% else %}Unknown{% endif %}</div>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <div class="empty"><i class="bi bi-graph-up"></i>No progress updates yet.</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

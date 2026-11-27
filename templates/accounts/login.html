@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Sign in{% endblock %}
+{% block body_class %}login-page{% endblock %}
+{% block main_class %}{% endblock %}
+
+{% block content %}
+<div class="login-shell">
+  <section class="login-intro">
+    <span class="brand-mark"><i class="bi bi-building-check" aria-hidden="true"></i></span>
+    <h1>MPLAD Monitor</h1>
+    <p>Track development works sanctioned under the MP Local Area Development Scheme, and catch spending and
+       progress problems before they grow.</p>
+    <ul>
+      <li>Projects, budgets and expenditure in one place</li>
+      <li>Progress history and overdue tracking</li>
+      <li>Six transparent rules that flag records for verification</li>
+    </ul>
+    <p class="small-print">Academic demonstration project for INT253. All data is fictional and is not connected to any
+       government system.</p>
+  </section>
+
+  <section class="login-form">
+    {% include "partials/_messages.html" %}
+    <h2 class="h4 fw-bold mb-1">Sign in</h2>
+    <p class="text-muted mb-4">Use the account given to you by the administrator.</p>
+
+    <form method="post" novalidate>
+      {# CSRF token: protects this form from cross-site request forgery #}
+      {% csrf_token %}
+      {% for field in form %}
+        {% include "partials/_form_field.html" %}
+      {% endfor %}
+      <button type="submit" class="btn btn-primary w-100 py-2">Sign in</button>
+    </form>
+
+    <div class="mt-4 p-3 rounded border bg-light small">
+      <div class="fw-semibold mb-1">Demo accounts</div>
+      Administrator: <code>admin</code> / <code>Admin@123</code><br>
+      Staff: <code>staff</code> / <code>Staff@123</code>
+    </div>
+  </section>
+</div>
+{% endblock %}

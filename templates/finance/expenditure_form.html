@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}{% if is_edit %}Edit expenditure{% else %}Record expenditure{% endif %}{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{% url 'finance:list' %}">Expenditure</a></li>
+    <li class="breadcrumb-item active" aria-current="page">{% if is_edit %}Edit{% else %}Record{% endif %}</li>
+  </ol>
+</nav>
+<div class="page-head">
+  <div>
+    <h1>{% if is_edit %}Edit expenditure{% else %}Record expenditure{% endif %}</h1>
+    <p>The amount must be above zero, and the date must fall between the project's start date and today.</p>
+  </div>
+</div>
+<form method="post" enctype="multipart/form-data" novalidate class="panel" style="max-width: 760px;">
+  {% csrf_token %}
+  <div class="panel-body">
+    {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+    <div class="row">
+      <div class="col-12">{% with field=form.project %}{% include "partials/_form_field.html" %}{% endwith %}</div>
+      <div class="col-md-6">{% with field=form.amount %}{% include "partials/_form_field.html" %}{% endwith %}</div>
+      <div class="col-md-6">{% with field=form.expenditure_date %}{% include "partials/_form_field.html" %}{% endwith %}</div>
+      <div class="col-md-6">{% with field=form.vendor_name %}{% include "partials/_form_field.html" %}{% endwith %}</div>
+      <div class="col-md-6">{% with field=form.bill_number %}{% include "partials/_form_field.html" %}{% endwith %}</div>
+      <div class="col-md-6">{% with field=form.category %}{% include "partials/_form_field.html" %}{% endwith %}</div>
+      <div class="col-md-6">{% with field=form.bill_attachment %}{% include "partials/_form_field.html" %}{% endwith %}</div>
+      <div class="col-12">{% with field=form.description %}{% include "partials/_form_field.html" %}{% endwith %}</div>
+    </div>
+  </div>
+  <div class="panel-head border-top border-bottom-0 justify-content-end">
+    <a href="{% if is_edit %}{% url 'projects:detail' expenditure.project.pk %}{% else %}{% url 'finance:list' %}{% endif %}" class="btn btn-outline-secondary">Cancel</a>
+    <button type="submit" class="btn btn-success">{% if is_edit %}Save changes{% else %}Record expenditure{% endif %}</button>
+  </div>
+</form>
+{% endblock %}

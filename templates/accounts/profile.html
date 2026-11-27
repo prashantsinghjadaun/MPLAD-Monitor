@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}My profile{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ user.get_full_name|default:user.username }}</h1>
+    <p>Your account, role and what you are allowed to do in the system.</p>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="panel">
+      <div class="panel-head"><h2>Account</h2></div>
+      <div class="panel-body">
+        <dl class="fact mb-0">
+          <dt>Username</dt><dd>{{ user.username }}</dd>
+          <dt>Email</dt><dd>{{ user.email|default:"Not set" }}</dd>
+          <dt>Role (Django group)</dt>
+          <dd>{% for group in groups %}<span class="badge text-bg-primary me-1">{{ group.name }}</span>{% empty %}No role assigned{% endfor %}</dd>
+          <dt>Signed in at (stored in your session)</dt><dd>{{ login_time|default:"Not recorded" }}</dd>
+          <dt>Session expires</dt><dd>{{ session_expiry|date:"d M Y, h:i A" }}</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-7">
+    <div class="panel">
+      <div class="panel-head"><h2>Permissions</h2></div>
+      <table class="table">
+        <tbody>
+          {% for action, allowed in can.items %}
+            <tr>
+              <td>{{ action }}</td>
+              <td class="text-end">
+                {% if allowed %}<span class="badge text-bg-success"><i class="bi bi-check-lg"></i> Allowed</span>
+                {% else %}<span class="badge text-bg-light border text-muted">Not allowed</span>{% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

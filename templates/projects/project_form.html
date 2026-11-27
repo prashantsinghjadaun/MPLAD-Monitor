@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}{% if is_edit %}Edit project{% else %}Add project{% endif %}{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{% url 'projects:list' %}">Projects</a></li>
+    {% if is_edit %}<li class="breadcrumb-item"><a href="{% url 'projects:detail' project.pk %}">{{ project.name|truncatechars:40 }}</a></li>{% endif %}
+    <li class="breadcrumb-item active" aria-current="page">{% if is_edit %}Edit{% else %}Add{% endif %}</li>
+  </ol>
+</nav>
+<div class="page-head">
+  <div>
+    <h1>{% if is_edit %}Edit project{% else %}Add project{% endif %}</h1>
+    <p>Fields marked <span class="text-danger">*</span> are required. Dates are checked so the timeline makes sense.</p>
+  </div>
+</div>
+
+<form method="post" novalidate class="panel">
+  {% csrf_token %}
+  <div class="panel-body">
+    {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+
+    <h2 class="h6 fw-semibold text-muted mb-3">About the work</h2>
+    <div class="row">
+      <div class="col-12">{% with field=form.name %}{% include "partials/_form_field.html" %}{% endwith %}</div>
+      <div class="col-12">{% with field=form.description %}{% include "partials/_form_field.html" %}{% endwith %}</div>
+      <div class="col-md-6">{% with field=form.location %}{% include "partials/_form_field.html" %}{% endwith %}</div>
+      <div class="col-md-6">{% with field=form.implementing_agency %}{% include "partials/_form_field.html" %}{% endwith %}</div>
+      <div class="col-md-6">{% with field=form.district %}{% include "partials/_form_field.html" %}{% endwith %}</div>
+      <div class="col-md-6">{% with field=form.state %}{% include "partials/_form_field.html" %}{% endwith %}</div>
+    </div>
+
+    <h2 class="h6 fw-semibold text-muted mb-3 mt-2">Budget and timeline</h2>
+    <div class="row">
+      <div class="col-md-6">{% with field=form.allocated_budget %}{% include "partials/_form_field.html" %}{% endwith %}</div>
+      <div class="col-md-6">{% with field=form.start_date %}{% include "partials/_form_field.html" %}{% endwith %}</div>
+      <div class="col-md-6">{% with field=form.expected_completion_date %}{% include "partials/_form_field.html" %}{% endwith %}</div>
+      <div class="col-md-6">{% with field=form.actual_completion_date %}{% include "partials/_form_field.html" %}{% endwith %}</div>
+    </div>
+
+    <h2 class="h6 fw-semibold text-muted mb-3 mt-2">Status</h2>
+    <div class="row">
+      <div class="col-md-6">{% with field=form.status %}{% include "partials/_form_field.html" %}{% endwith %}</div>
+      <div class="col-md-6">{% with field=form.progress_percentage %}{% include "partials/_form_field.html" %}{% endwith %}</div>
+    </div>
+  </div>
+  <div class="panel-head border-top border-bottom-0 justify-content-end">
+    <a href="{% if is_edit %}{% url 'projects:detail' project.pk %}{% else %}{% url 'projects:list' %}{% endif %}" class="btn btn-outline-secondary">Cancel</a>
+    <button type="submit" class="btn btn-primary">{% if is_edit %}Save changes{% else %}Add project{% endif %}</button>
+  </div>
+</form>
+{% endblock %}

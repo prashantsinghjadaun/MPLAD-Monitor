@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Detection thresholds{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{% url 'anomalies:list' %}">Anomalies</a></li>
+    <li class="breadcrumb-item"><a href="{% url 'anomalies:run' %}">Run detection</a></li>
+    <li class="breadcrumb-item active" aria-current="page">Thresholds</li>
+  </ol>
+</nav>
+
+<div class="page-head">
+  <div>
+    <h1>Anomaly detection thresholds</h1>
+    <p>Configure the rule thresholds used when running anomaly detection.</p>
+  </div>
+</div>
+
+<form method="post" novalidate class="panel" style="max-width: 720px;">
+  {% csrf_token %}
+  <div class="panel-body">
+    {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+    <div class="row">
+      <div class="col-md-6">{% with field=form.overdue_medium_days %}{% include "partials/_form_field.html" %}{% endwith %}</div>
+      <div class="col-md-6">{% with field=form.overdue_high_days %}{% include "partials/_form_field.html" %}{% endwith %}</div>
+      <div class="col-md-6">{% with field=form.utilization_gap_medium %}{% include "partials/_form_field.html" %}{% endwith %}</div>
+      <div class="col-md-6">{% with field=form.utilization_gap_high %}{% include "partials/_form_field.html" %}{% endwith %}</div>
+      <div class="col-md-6">{% with field=form.outlier_z_threshold %}{% include "partials/_form_field.html" %}{% endwith %}</div>
+      <div class="col-md-6">{% with field=form.outlier_median_multiplier %}{% include "partials/_form_field.html" %}{% endwith %}</div>
+    </div>
+    {% if settings_obj.updated_by %}
+      <p class="small text-muted mb-0">Last updated {{ settings_obj.updated_at|date:"d M Y, h:i A" }} by {{ settings_obj.updated_by.username }}.</p>
+    {% endif %}
+  </div>
+  <div class="panel-head border-top border-bottom-0 justify-content-end">
+    <a href="{% url 'anomalies:run' %}" class="btn btn-outline-secondary">Back</a>
+    <button type="submit" class="btn btn-primary">Save thresholds</button>
+  </div>
+</form>
+{% endblock %}

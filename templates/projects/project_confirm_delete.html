@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Delete project{% endblock %}
+{% block content %}
+<div class="panel mx-auto" style="max-width: 620px;">
+  <div class="panel-body p-4">
+    <h1 class="h4 fw-bold"><i class="bi bi-trash text-danger me-2"></i>Delete “{{ project.name }}”?</h1>
+    <p>This permanently deletes the project and everything linked to it:</p>
+    <ul>
+      <li>{{ expenditure_count }} expenditure record{{ expenditure_count|pluralize }}</li>
+      <li>{{ progress_count }} progress update{{ progress_count|pluralize }}</li>
+      <li>{{ anomaly_count }} anomaly record{{ anomaly_count|pluralize }}</li>
+    </ul>
+    <p class="text-muted small">This cannot be undone.</p>
+    <form method="post" class="d-flex gap-2 justify-content-end">
+      {% csrf_token %}
+      <a href="{% url 'projects:detail' project.pk %}" class="btn btn-outline-secondary">Keep project</a>
+      <button type="submit" class="btn btn-danger">Delete project</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

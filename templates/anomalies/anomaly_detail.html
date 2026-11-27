@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% load mplad_extras %}
+{% block title %}{{ anomaly.get_anomaly_type_display }}{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{% url 'anomalies:list' %}">Anomalies</a></li>
+    <li class="breadcrumb-item active" aria-current="page">#{{ anomaly.pk }}</li>
+  </ol>
+</nav>
+
+<div class="page-head">
+  <div>
+    <h1>{{ anomaly.get_anomaly_type_display }}</h1>
+    <p>
+      <span class="badge text-bg-{{ anomaly.severity_badge_class }}">{{ anomaly.get_severity_display }} severity</span>
+      <span class="badge text-bg-{{ anomaly.status_badge_class }}">{{ anomaly.get_status_display }}</span>
+      <span class="ms-1">Detected {{ anomaly.detected_at|date:"d M Y, h:i A" }}</span>
+    </p>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="panel anomaly-card sev-{{ anomaly.severity }} mb-4">
+      <div class="panel-head"><h2>What the rule found</h2></div>
+      <div class="panel-body">
+        <p class="fs-6">{{ anomaly.description }}</p>
+        <div class="verify-note"><i class="bi bi-info-circle me-1"></i>This is a potential anomaly, not a finding of
+          fraud. Check the original bills, sanction orders or site records before resolving it.</div>
+      </div>
+    </div>
+
+    <div class="panel mb-4">
+      <div class="panel-head"><h2>Related records</h2></div>
+      <div class="panel-body">
+        <dl class="fact row mb-0">
+          <div class="col-sm-6"><dt>Project</dt><dd><a href="{% url 'projects:detail' anomaly.project.pk %}">{{ anomaly.project.name }}</a></dd></div>
+          <div class="col-sm-6"><dt>Location</dt><dd>{{ anomaly.project.district }}, {{ anomaly.project.state }}</dd></div>
+          <div class="col-sm-6"><dt>Allocated budget</dt><dd>{{ anomaly.project.allocated_budget|inr }}</dd></div>
+          <div class="col-sm-6"><dt>Progress</dt><dd>{{ anomaly.project.progress_percentage }}%</dd></div>
+          {% if anomaly.expenditure %}
+            <div class="col-sm-6"><dt>Expenditure</dt><dd>{{ anomaly.expenditure.amount|inr }} on {{ anomaly.expenditure.expenditure_date|date:"d M Y" }}</dd></div>
+            <div class="col-sm-6"><dt>Vendor and bill</dt><dd>{{ anomaly.expenditure.vendor_name }}, {{ anomaly.expenditure.bill_number }}
+              {% if perms.finance.change_expenditure %}<a href="{% url 'finance:update' anomaly.expenditure.pk %}" class="small ms-1">Edit</a>{% endif %}</dd></div>
+            {% if anomaly.expenditure.bill_attachment %}
+              <div class="col-sm-12"><dt>Supporting bill</dt><dd><a href="{{ anomaly.expenditure.bill_attachment.url }}" target="_blank" rel="noopener"><i class="bi bi-paperclip me-1"></i>View / download attachment</a></dd></div>
+            {% endif %}
+          {% endif %}
+        </dl>
+      </div>
+    </div>
+
+    {% if related %}
+    <div class="panel">
+      <div class="panel-head"><h2>Other anomalies on this project</h2></div>
+      <ul class="list-group list-group-flush">
+        {% for other in related %}
+          <li class="list-group-item d-flex justify-content-between px-3">
+            <a href="{% url 'anomalies:detail' other.pk %}" class="text-decoration-none">{{ other.get_anomaly_type_display }}</a>
+            <span><span class="badge text-bg-{{ other.severity_badge_class }}">{{ other.get_severity_display }}</span>
+              <span class="badge text-bg-{{ other.status_badge_class }}">{{ other.get_status_display }}</span></span>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="col-lg-5">
+    <div class="panel">
+      <div class="panel-head"><h2>Review</h2></div>
+      <div class="panel-body">
+        {% if anomaly.reviewed_by %}
+          <div class="mb-3 p-3 bg-light rounded border small">
+            <div class="fw-semibold">{{ anomaly.get_status_display }} by {{ anomaly.reviewed_by.get_full_name|default:anomaly.reviewed_by.username }}</div>
+            <div class="text-muted mb-2">{{ anomaly.reviewed_at|date:"d M Y, h:i A" }}</div>
+            {{ anomaly.review_remarks|linebreaksbr }}
+          </div>
+        {% endif %}
+
+        {% if anomaly.status != "RESOLVED" %}
+          {% if perms.anomalies.review_anomaly or perms.anomalies.resolve_anomaly %}
+            <form method="post" action="{% url 'anomalies:update_status' anomaly.pk %}" novalidate>
+              {% csrf_token %}
+              {% with field=form.remarks %}{% include "partials/_form_field.html" %}{% endwith %}
+              <div class="d-flex flex-wrap gap-2">
+                {% if perms.anomalies.review_anomaly and anomaly.status == "PENDING" %}
+                  <button type="submit" name="action" value="review" class="btn btn-warning"><i class="bi bi-eye me-1"></i>Mark reviewed</button>
+                {% endif %}
+                {% if perms.anomalies.resolve_anomaly %}
+                  <button type="submit" name="action" value="resolve" class="btn btn-success"><i class="bi bi-check2-circle me-1"></i>Mark resolved</button>
+                {% endif %}
+              </div>
+              {% if not perms.anomalies.resolve_anomaly %}
+                <p class="small text-muted mt-3 mb-0">Only Administrators can resolve anomalies.</p>
+              {% endif %}
+            </form>
+          {% else %}
+            <p class="text-muted mb-0">Your role can view anomalies but not review them.</p>
+          {% endif %}
+        {% else %}
+          <p class="text-success mb-0"><i class="bi bi-check2-circle me-1"></i>This anomaly is resolved. If the problem
+             is still in the data, the next detection run will flag it again.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
